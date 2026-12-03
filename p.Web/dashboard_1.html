@@ -1,15 +1,15 @@
 <!---
 ..............................................................................................................................
 ..............................................................................................................................
-........................................#:#................+#:#:#:#*:......#*#...#%##$#%#%#.\....#:@#:#:#:#:+.................
-.......................................#:#............. /:*#:#:#:#*:.\....#*#...#%##$#%#%##.\...#:@#:#:#:#:+..................
-......................................#:#.............#+#          #:#..    ...#$#        #&*..#@#............................
-.....................................#:#.............#+#          #:#...#+#...#$#        #&#..#@#.............................
-....................................#:#.............#+#          #:#...#+#...#$#        #&#..#@#@@@@@@@@+.....................
-...................................#:#.............#+#          #:#...#+#...#$#        #&#..#@#@@@@@@@@+......................
-..................................#:#.............#+#          #:#...#+#...#$#        #&#..#@#................................
-.................................#:#.............#+#          #:#...#+#...#$#        #&#..#@#.................................
-................................#:##:#:#:#:#+...\:.#:#:#:#:#:./....#+#....#$#$#$#$#$./...#:@#:#:#:#:+.........................
+.......................................#:#.................+#:#:#:#*:......#*#...#%##$#%#%#.\....#:@#:#:#:#:+.................
+......................................#:#.............. /:*#:#:#:#*:.\....#*#...#%##$#%#%##.\...#:@#:#:#:#:+..................
+.....................................#:#..............#+#          #:#..    ...#$#        #&*..#@#............................
+....................................#:#..............#+#          #:#...#+#...#$#        #&#..#@#.............................
+...................................#:#..............#+#          #:#...#+#...#$#        #&#..#@#@@@@@@@@+.....................
+..................................#:#..............#+#          #:#...#+#...#$#        #&#..#@#@@@@@@@@+......................
+.................................#:#..............#+#          #:#...#+#...#$#        #&#..#@#................................
+................................#:#..............#+#          #:#...#+#...#$#        #&#..#@#.................................
+...............................#:##:#:#:#:#+....\:.#:#:#:#:#:./....#+#....#$#$#$#$#$./...#:@#:#:#:#:+.........................
 ..............................#:#:#:#:#:#:#+...*#;:#:#:#:#:#/.....#+#...$#$#$#$#$#./....#:@#:#:#:#:+..........................
 ..............................................................................................................................
 ....................#$#.........................+|+.........#&#       #$#..#+#@#@#:#*\................+|+.....................
@@ -61,7 +61,7 @@ ________________________________________________________________________________
         --verde: #4ADE80;
         --vermelho: #F87171;
         --amarelo: #FBBF24;
-        --azul: #38BDF8
+        --azul: #38BDF8;
     }
 
     body {
@@ -72,7 +72,8 @@ ________________________________________________________________________________
     }
 
     main {
-        margin: auto;
+        max-width: 1650px;
+        margin: 0 auto;
         padding: 32px 24px;
         display: flex;
         flex-direction: column;
@@ -112,7 +113,18 @@ ________________________________________________________________________________
         color: #bae6fd;
     }
 
+    .modo.ok {
+        background: #14391f;
+        color: #86efac;
+    }
+
+    .modo.erro {
+        background: #4a2323;
+        color: #fca5a5;
+    }
+
     /*Estilização da primeira sessão*/
+    
     section {
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         display: grid;
@@ -179,6 +191,74 @@ ________________________________________________________________________________
         position: relative;
         height: 240px;
     }
+
+    /* Estilização da sessão Distribuição do tráfego*/
+
+    .distribuicao {
+        display: block;
+        background: var(--cartoes);
+        border: 1px solid var(--borda_linha);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .estado_vias {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .linha {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+    }
+
+    .barra {
+        height: 10px;
+        border-radius: 5px;
+        background: var(--fundo);
+        margin-top: 6px;
+    }
+
+    .barra div {
+        height: 10px;
+        border-radius: 5px;
+        background: var(--azul);
+        width: 0;
+    }
+
+    .tty {
+        display: block;
+        background: var(--cartoes);
+        border: 1px solid var(--borda_linha);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .tabela {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+    }
+
+    th {
+        text-align: left;
+        font-size: 13px;
+        color: var(--texto_segund);
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--borda_linha);
+    }
+
+    td {
+        font-size: 14px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--borda_linha);
+    }
 </style>
 
 <body>
@@ -190,7 +270,8 @@ ________________________________________________________________________________
                 <p class="subtexto">Semáforo Inteligente · Estado, Contagem, Históricos e Alertas</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <span class="modo">Modo: Adaptivo</span>
+                <span class="modo">Modo: —</span>
+                <span class="modo ok" id="chip-fonte">—</span>
             </div>
         </header>
 
@@ -198,26 +279,26 @@ ________________________________________________________________________________
         <section class="semaforo">
             <div class="cartoes">
                 <div class="textocartoes">Veículos hoje</div>
-                <div class="numeros">1248</div>
+                <div class="numeros">—</div>
                 <div class="textocartoes">contados desde as 00:00</div>
             </div>
             <div class="cartoes">
                 <div class="textocartoes">Espera média</div>
-                <div class="numeros">18 s</div>
+                <div class="numeros">—</div>
                 <div class="textocartoes">32% nemos que o ciclo fixo</div>
             </div>
             <div class="cartoes">
                 <div class="textocartoes">Fila máxima</div>
-                <div class="numeros">9 veíc.</div>
+                <div class="numeros">—</div>
                 <div class="textocartoes">Via Oeste, às 18h</div>
             </div>
             <div class="cartoes">
                 <div class="textocartoes">Ciclos concluídos</div>
-                <div class="numeros">214</div>
+                <div class="numeros">—</div>
                 <div class="textocartoes">Modo adaptivo</div>
             </div>
         </section>
-        
+
         <!-- Sessão do Estado dos Semáforos -->
         <section>
             <div class="cartaosemaforo">
@@ -229,9 +310,9 @@ ________________________________________________________________________________
                 </svg>
                 <div>
                     <div class="textocartoes">Norte</div>
-                    <div class="estado">--</div> <!--EStado-->
-                    <div style="font-size: 13px; margin-top: 6px;">14 s restantes</div>
-                    <div class="textocartoes">1 veículos na fila</div>
+                    <div class="estado">—</div> <!--EStado-->
+                    <div style="font-size: 13px; margin-top: 6px;">—</div>
+                    <div class="textocartoes">—</div>
                 </div>
             </div>
 
@@ -244,9 +325,9 @@ ________________________________________________________________________________
                 </svg>
                 <div>
                     <div class="textocartoes">Sul</div>
-                    <div class="estado">--</div> <!--EStado-->
-                    <div style="font-size: 13px; margin-top: 6px;">14 s restantes</div>
-                    <div class="textocartoes">1 veículos na fila</div>
+                    <div class="estado">—</div> <!--EStado-->
+                    <div style="font-size: 13px; margin-top: 6px;">—</div>
+                    <div class="textocartoes">—</div>
                 </div>
             </div>
 
@@ -259,9 +340,9 @@ ________________________________________________________________________________
                 </svg>
                 <div>
                     <div class="textocartoes">Este</div>
-                    <div class="estado">--</div> <!--EStado-->
-                    <div style="font-size: 13px; margin-top: 6px;">14 s restantes</div>
-                    <div class="textocartoes">1 veículos na fila</div>
+                    <div class="estado">—</div> <!--EStado-->
+                    <div style="font-size: 13px; margin-top: 6px;">—</div>
+                    <div class="textocartoes">—</div>
                 </div>
             </div>
 
@@ -274,9 +355,9 @@ ________________________________________________________________________________
                 </svg>
                 <div>
                     <div class="textocartoes">Oeste</div>
-                    <div class="estado">--</div> <!--EStado-->
-                    <div style="font-size: 13px; margin-top: 6px;">14 s restantes</div>
-                    <div class="textocartoes">1 veículos na fila</div>
+                    <div class="estado">—</div> <!--EStado-->
+                    <div style="font-size: 13px; margin-top: 6px;">—</div>
+                    <div class="textocartoes">—</div>
                 </div>
             </div>
         </section>
@@ -293,6 +374,58 @@ ________________________________________________________________________________
             </div>
         </section>
 
+        <!-- Sessão de Distribuiçao da vias-->
+        <section class="distribuicao">
+            <h2>Distribuição do tráfego por via</h2>
+            <div class="estado_vias">
+                <div>
+                    <div class="linha"><span>Norte</span><strong id="pct-{{ v }}">—</strong></div>
+                    <div class="barra">
+                        <div id="barra-{{ v }}"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="linha"><span>Sul</span><strong id="pct-{{ v }}">—</strong></div>
+                    <div class="barra">
+                        <div id="barra-{{ v }}"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="linha"><span>Este</span><strong id="pct-{{ v }}">—</strong></div>
+                    <div class="barra">
+                        <div id="barra-{{ v }}"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="linha"><span>Oeste</span><strong id="pct-{{ v }}">—</strong></div>
+                    <div class="barra">
+                        <div id="barra-{{ v }}"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="tty">
+            <h2>Alertas de falhas</h2>
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Tipo</th>
+                            <th>Detalhe</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertas"></tbody>
+                </table>
+            </div>
+            <p class="subtexto" style="margin: 12px 0 0;">Em falha de sensor passa a ciclo fixo; em falha grave, a relo intermitente.</p>
+        </section>
     </main>
 </body>
 
